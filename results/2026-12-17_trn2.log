@@ -1,0 +1,17 @@
+==============================================================================
+SBUF oversubscription: compile result, DMA count and time on the device
+versions: {"python": "3.12.3", "numpy": "2.5.5", "nki": "0.8.0+44686950052.g5b291982", "neuronx-cc": "2.29.16866.0+afdc7c06", "nrtpy": "2.36.8+bc66b3e0", "libnrt": "libnrt.so.2.36.8.0"}
+==============================================================================
+live tiles  KiB/partition  dma_copy written  DMA emitted  correct  us/launch  us per tile-pass
+         2            156                 2            4     True      291.7             36.46
+         3            234                 3           34     True      862.9             53.93
+         4            312                 4           50     True     1247.3             51.97
+         6            468                 6           82     True     2020.3             50.51
+
+Written: one dma_copy per input tile plus one for the output; each becomes 2 DMA instructions when it fits.
+234 KiB/partition: compiled without any message, 34 DMA instructions for 3 dma_copy (expected 6); 1.5x the time per tile-pass of the 156 KiB case.
+
+VERDICT: REPRODUCED -- the compiler spills silently: correct result, extra DMA, no warning
+2026-Dec-17 07:36:42.291433     8:8     ERROR   ENC:ncclFiniPlugin                          NCCL init error: Error opening libnccom.so, cannot use collective operations! Please set LD_LIBRARY_PATH to library location. Error: libnccom.so: cannot open shared object file: No such file or directory
+Please make sure to install correct version of aws-neuronx-collectives; for detailed installation instructions visit Neuron documentation
+
